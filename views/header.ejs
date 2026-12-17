@@ -1,0 +1,66 @@
+<header>
+  <nav aria-label="Menu principal">
+    <a class="brand" href="/">Cyclo'Fix</a>
+    <div class="menu" id="guest" <%= hasSessionCookie ? 'hidden' : '' %>>
+      <a href="/login">Se connecter</a>
+      <a href="/register">Créer un compte</a>
+    </div>
+    <div class="menu" id="auth" <%= hasSessionCookie ? '' : 'hidden' %>>
+      <a href="/account">Mon compte</a>
+      <button type="button" id="logout">Se déconnecter</button>
+    </div>
+  </nav>
+</header>
+<p id="logout-msg" class="msg error" role="alert" hidden></p>
+<script src="/app.js"></script>
+<script>
+  const guestMenu = document.getElementById('guest');
+  const authMenu = document.getElementById('auth');
+  const normalizePath = p => p.replace(/\/+$/, '') || '/';
+  const currentPath = normalizePath(location.pathname);
+  const isProtectedPage = ['/account', '/change-password'].includes(currentPath);
+  const hasSession = <%= hasSessionCookie ? 'true' : 'false' %>;
+  const updateMenu = connected => {
+    guestMenu.hidden = connected;
+    authMenu.hidden = !connected;
+  };
+  updateMenu(hasSession);
+  window.sessionCheckPromise = hasSession ? api('/api/auth/me') : null;
+  if (window.sessionCheckPromise) {
+    window.sessionCheckPromise.then(result => {
+      if (result.ok) {
+        updateMenu(true);
+        return;
+      }
+      if (result.status === 401) {
+        updateMenu(false);
+        if (isProtectedPage) sessionExpired();
+        return;
+      }
+      show(document.getElementById('logout-msg'),
+              result.json.message || 'Impossible de vérifier la session. Vérifiez votre connexion et réessayez.');
+    });
+  }
+  document.querySelectorAll('.menu a').forEach(a => {
+    if (normalizePath(a.pathname) === currentPath) a.setAttribute('aria-current', 'page');
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && isProtectedPage) location.reload();
+  });
+  document.getElementById('logout').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const message = document.getElementById('logout-msg');
+    button.disabled = true;
+    const result = await api('/api/auth/logout', { method: 'POST' });
+    if (result.status === 401) {
+      location.href = '/login?msg=expired';
+      return;
+    }
+    if (!result.ok) {
+      button.disabled = false;
+      show(message, result.json.message || 'La déconnexion a échoué. Vérifiez votre connexion et réessayez.');
+      return;
+    }
+    location.href = '/login?msg=logout';
+  });
+</script>

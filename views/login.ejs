@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion · Cyclo'Fix</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('header') %>
+<main class="narrow">
+  <h1>Connexion</h1>
+  <div id="msg" class="msg" hidden></div>
+  <form id="login">
+    <label>Email
+      <input name="email" type="email" autocomplete="email" maxlength="255" required>
+    </label>
+    <label>Mot de passe
+      <input name="password" type="password" autocomplete="current-password" maxlength="256" required>
+    </label>
+    <button type="submit">Se connecter</button>
+  </form>
+  <p class="aide"><a href="/forgot">Mot de passe oublié ?</a></p>
+  <p class="aide">Pas encore de compte ? <a href="/register">Créer un compte</a></p>
+</main>
+<script>
+  const form = document.getElementById('login');
+  const msg = document.getElementById('msg');
+
+  const notices = {
+    logout:  ['Vous êtes déconnecté', 'ok'],
+    reset:   ['Mot de passe changé, connectez-vous.', 'ok'],
+    expired: ['Votre connexion a expiré, reconnectez-vous.', 'info'],
+  };
+  const notice = notices[new URLSearchParams(location.search).get('msg')];
+  if (notice) show(msg, ...notice);
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    submitting(form, async () => {
+      const r = await api('/api/auth/login', { method: 'POST', body: Object.fromEntries(new FormData(form)) });
+      if (r.ok) {
+        location.href = safeNext('/account');
+        return;
+      }
+      const refused = [400, 401, 404].includes(r.status);
+      show(msg, refused ? 'Email ou mot de passe incorrect.' : (r.json.message || 'Une erreur est survenue.'));
+      clearPasswords(form);
+    });
+  });
+</script>
+</body>
+</html>

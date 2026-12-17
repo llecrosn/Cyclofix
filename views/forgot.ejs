@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mot de passe oublié · Cyclo'Fix</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('header') %>
+<main class="narrow">
+  <h1>Mot de passe oublié</h1>
+
+  <h2>1. Demander un code</h2>
+  <p class="aide">Saisissez votre email, puis appelez-nous : nous vous lirons le code au téléphone.</p>
+  <div id="msg1" class="msg" hidden></div>
+  <form id="req">
+    <label>Email
+      <input name="email" type="email" autocomplete="email" maxlength="255" required>
+    </label>
+    <button type="submit">Demander un code</button>
+  </form>
+
+  <hr>
+
+  <h2>2. J'ai un code</h2>
+  <div id="msg2" class="msg" hidden></div>
+  <form id="reset">
+    <label>Email
+      <input name="email" type="email" autocomplete="email" maxlength="255" required>
+    </label>
+    <label>Code à 6 chiffres
+      <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+    </label>
+    <label>Nouveau mot de passe
+      <input name="new_password" type="password" autocomplete="new-password" maxlength="256" required>
+    </label>
+    <ul id="pw-rules" class="rules">
+      <li data-rule="length">Au moins 10 caractères</li>
+      <li data-rule="digit">Au moins un chiffre</li>
+    </ul>
+    <label>Confirmer le nouveau mot de passe
+      <input name="confirm_password" type="password" autocomplete="new-password" maxlength="256" required>
+    </label>
+    <button type="submit">Changer le mot de passe</button>
+  </form>
+</main>
+<script>
+  const req = document.getElementById('req');
+  const reset = document.getElementById('reset');
+  const msg1 = document.getElementById('msg1');
+  const msg2 = document.getElementById('msg2');
+  watchPasswordRules(reset.elements.new_password, document.getElementById('pw-rules'));
+
+  req.addEventListener('submit', e => {
+    e.preventDefault();
+    submitting(req, async () => {
+      const email = req.elements.email.value;
+      const r = await api('/api/auth/forgot', { method: 'POST', body: { email } });
+      if (r.ok) {
+        show(msg1, r.json.message ||
+                'Si un compte existe avec cet email, un code a été créé. Appelez-nous au 03 84 00 00 00.', 'ok');
+        reset.elements.email.value = email;
+      } else {
+        show(msg1, r.json.message || 'Une erreur est survenue, réessayez.');
+      }
+    });
+  });
+
+  reset.addEventListener('submit', e => {
+    e.preventDefault();
+    submitting(reset, async () => {
+      const data = Object.fromEntries(new FormData(reset));
+      if (data.new_password !== data.confirm_password) {
+        show(msg2, 'Les deux mots de passe ne sont pas identiques.');
+        clearPasswords(reset);
+        return;
+      }
+      const r = await api('/api/auth/reset', { method: 'POST', body: data });
+      if (r.ok) { location.href = '/login?msg=reset'; return; }
+      show(msg2, r.json.message || 'Code refusé.');
+      clearPasswords(reset);
+    });
+  });
+</script>
+</body>
+</html>

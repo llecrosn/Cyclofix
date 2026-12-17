@@ -9,7 +9,9 @@
     "start": "node serveur.js",
     "dev": "node --watch serveur.js",
     "initDB": "node scripts/run-sql.js database/init.sql",
-    "remplir": "node scripts/run-sql.js database/seed.sql"
+    "remplir": "node scripts/run-sql.js database/seed.sql",
+    "test": "node --test --test-reporter=tap test/auth.test.js",
+    "verifier": "node scripts/verifier.js"
   },
   "dependencies": {
     "argon2": "^0.45.3",

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Créer un compte · Cyclo'Fix</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('header') %>
+<main class="narrow">
+  <h1>Créer un compte</h1>
+  <div id="msg" class="msg" hidden></div>
+  <form id="register">
+    <div class="deux-colonnes">
+      <label>Prénom
+        <input name="first_name" autocomplete="given-name" maxlength="100" required>
+      </label>
+      <label>Nom
+        <input name="last_name" autocomplete="family-name" maxlength="100" required>
+      </label>
+    </div>
+    <label>Email
+      <input name="email" type="email" autocomplete="email" maxlength="255" required>
+    </label>
+    <label>Mot de passe
+      <input name="password" type="password" autocomplete="new-password" maxlength="256" required>
+    </label>
+    <ul id="pw-rules" class="rules">
+      <li data-rule="length">Au moins 10 caractères</li>
+      <li data-rule="digit">Au moins un chiffre</li>
+    </ul>
+    <label>Confirmer le mot de passe
+      <input name="confirm_password" type="password" autocomplete="new-password" maxlength="256" required>
+    </label>
+    <button type="submit">S'inscrire</button>
+  </form>
+  <p class="aide">Déjà un compte ? <a href="/login">Se connecter</a></p>
+</main>
+<script>
+  const form = document.getElementById('register');
+  const msg = document.getElementById('msg');
+  watchPasswordRules(form.elements.password, document.getElementById('pw-rules'));
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    submitting(form, async () => {
+      const data = Object.fromEntries(new FormData(form));
+      if (data.password !== data.confirm_password) {
+        show(msg, 'Les deux mots de passe ne sont pas identiques.');
+        clearPasswords(form);
+        return;
+      }
+      const r = await api('/api/auth/register', { method: 'POST', body: data });
+      if (r.ok) {
+        location.href = '/account';
+        return;
+      }
+      show(msg, r.json.message || "L'inscription a échoué, réessayez.");
+      clearPasswords(form);
+    });
+  });
+</script>
+</body>
+</html>

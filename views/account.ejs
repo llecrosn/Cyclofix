@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon compte · Cyclo'Fix</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<%- include('header') %>
+<main class="narrow">
+  <h1>Mon compte</h1>
+  <div id="notice" class="msg" hidden></div>
+  <dl class="infos" id="info" hidden>
+    <dt>Prénom</dt><dd id="first-name"></dd>
+    <dt>Nom</dt><dd id="last-name"></dd>
+    <dt>Email</dt><dd id="email"></dd>
+    <dt>Compte créé le</dt><dd id="created"></dd>
+  </dl>
+  <p><a class="btn" href="/change-password">Changer le mot de passe</a></p>
+</main>
+<script>
+  const notice = document.getElementById('notice');
+  if (new URLSearchParams(location.search).get('msg') === 'changed') {
+    show(notice, 'Mot de passe changé avec succès.', 'ok');
+  }
+  const mePromise = window.sessionCheckPromise || api('/api/auth/me');
+  mePromise.then(r => {
+    if (r.status === 401) return sessionExpired();
+    if (!r.ok) return show(notice, r.json.message || 'Impossible de charger votre compte.');
+    if (typeof updateMenu === 'function') updateMenu(true);
+    const u = r.json;
+    document.getElementById('first-name').textContent = u.first_name;
+    document.getElementById('last-name').textContent = u.last_name;
+    document.getElementById('email').textContent = u.email;
+    document.getElementById('created').textContent =
+            new Date(u.created_at).toLocaleDateString('fr-FR', { dateStyle: 'long' });
+    document.getElementById('info').hidden = false;
+  });
+</script>
+</body>
+</html>
