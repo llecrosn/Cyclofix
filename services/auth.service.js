@@ -106,9 +106,11 @@ async function inscrire(input) {
   } catch (error) {
     if (inTransaction && client) await client.query('ROLLBACK').catch(() => {});
     if (error.code === '23505') {
+      console.error('Erreur PostgreSQL lors de l’inscription :', error);
       throw new ServiceError(409, 'Un compte existe déjà avec cet email.');
     }
     if (error.code === '23514') {
+      console.error('Erreur PostgreSQL lors de l’inscription :', error);
       throw new ServiceError(400, error.constraint === 'users_email_format' ? 'Email invalide.' : 'Données invalides.');
     }
     throw error;

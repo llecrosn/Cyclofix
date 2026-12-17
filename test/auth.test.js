@@ -140,6 +140,7 @@ test('inscription refuse les emails mal formés, les champs non-chaînes et les 
 
 test('inscription convertit les erreurs PostgreSQL 23505 et 23514 en réponses métier', async (t) => {
   const database = mockDatabase(t);
+  const logError = t.mock.method(console, 'error', () => {});
   database.connect = async () => ({
     async query(sql) {
       if (sql.includes('INSERT INTO users')) {
@@ -178,6 +179,7 @@ test('inscription convertit les erreurs PostgreSQL 23505 et 23514 en réponses m
     } }, checkRes, failNext);
   assert.equal(checkRes.statusCode, 400);
   assert.equal(checkRes.body.message, 'Email invalide.');
+  assert.deepEqual(logError.mock.calls.map(call => call.arguments[1].code), ['23505', '23514']);
 });
 
 test('inscription accepte les mots de passe conformes de plus de 72 octets', async (t) => {
