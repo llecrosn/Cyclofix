@@ -1,0 +1,23 @@
+{
+  "name": "cyclo_fix",
+  "version": "1.0.0",
+  "description": "Espace client et authentification serveur pour l'atelier de réparation de vélos Cyclo'Fix.",
+  "author": "Landry Lecrosnier S3A1",
+  "type": "commonjs",
+  "main": "serveur.js",
+  "scripts": {
+    "start": "node serveur.js",
+    "dev": "node --watch serveur.js",
+    "initDB": "node scripts/run-sql.js database/init.sql",
+    "remplir": "node scripts/run-sql.js database/seed.sql"
+  },
+  "dependencies": {
+    "argon2": "^0.45.3",
+    "dotenv": "^16.0.0",
+    "ejs": "^3.1.0",
+    "express": "^4.22.3",
+    "pg": "^8.11.0",
+    "swagger-jsdoc": "^6.3.0",
+    "swagger-ui-express": "^5.0.1"
+  }
+}
